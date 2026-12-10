@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <title>GatherGrid – Event management & registration</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%2362C47F' d='M20 3.5a1 1 0 0 1 .65.24L35.5 16.5H33v2h2a1 1 0 0 1 0 2h-2.5V33H35a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2h2.5V20.5H5a1 1 0 0 1 0-2h2v-2H4.5L19.35 3.74A1 1 0 0 1 20 3.5Zm0 3.35L11.2 14.5h17.6L20 6.85ZM10.5 20.5V33h2.1c2.8-3.3 5-7.4 6.2-12.5H10.5Zm10.7 0c1.2 5.1 3.4 9.2 6.2 12.5h2.1V20.5h-8.3ZM20 22.8c-1.1 3.7-2.6 7-4.5 9.7h9c-1.9-2.7-3.4-6-4.5-9.7Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><nav aria-label="Primary">
-<a class="logo" href="#home"><i aria-hidden="true">G</i>GatherGrid</a>
+<a class="logo" href="#home"><span class="logo-mark" aria-hidden="true" data-logo="tent"></span>GatherGrid</a>
 <div class="links"><a class="h" href="#features">Features</a><button class="tt" id="tt" type="button" aria-label="Switch to dark theme"></button><a href="#login">Log in</a><a class="btn btn-p" href="#signup">Sign up</a><a class="btn btn-o app-only" href="#home" id="out">Log out</a></div>
 </nav></header>
 <main id="main">
@@ -23,7 +24,6 @@
 <h1>Plan it. Register it. <span>Run it smoothly.</span></h1>
 <p class="lead">GatherGrid brings event setup, attendee registration and live tracking into one clear place, so you spend less time on admin and more time on the event.</p>
 <div class="cta"><a class="btn btn-p" href="#signup">Create organizer account</a><a class="btn btn-o" href="#login">Log in</a></div>
-<div class="trust" aria-label="Highlights"><span class="pill"><b style="background:var(--green)"></b>Free to start</span><span class="pill"><b style="background:var(--purple)"></b>Works on any device</span><span class="pill"><b style="background:var(--peach)"></b>Easy to learn</span><span class="pill"><b style="background:var(--yellow)"></b>No credit card</span></div>
 </div>
 
 <section id="features" aria-labelledby="f">
@@ -35,8 +35,6 @@
 <div class="card"><span class="n">Step 4</span><div class="ic" style="background:color-mix(in srgb,var(--yellow) 30%,var(--card))" aria-hidden="true" data-i="check"></div><h3>Check in and report</h3><p>Verify attendees at the door, then export lists and summaries.</p></div>
 </div>
 </section>
-
-
 
 <div class="final"><h2>Ready to host your next event?</h2><p>Join as an organizer and set up your first event in minutes.</p><div class="cta"><a class="btn btn-p" href="#signup">Create organizer account</a><a class="btn btn-o" href="#login">Log in</a></div></div>
 </div>
@@ -74,23 +72,166 @@
 </div></div>
 
 <div id="v-app" class="app" hidden>
-<aside class="side" aria-label="Organizer menu"><a href="#dashboard"><span class="ico" aria-hidden="true" data-i="home"></span>Dashboard</a><a href="#create"><span class="ico" aria-hidden="true" data-i="plus"></span>Create Event</a><a href="#events"><span class="ico" aria-hidden="true" data-i="list"></span>Published Events</a><a href="#history"><span class="ico" aria-hidden="true" data-i="clock"></span>History</a></aside>
+<aside class="side" aria-label="Organizer menu">
+<button type="button" class="side-brand" id="side-toggle" aria-expanded="true" aria-label="Collapse menu" title="Click to collapse menu">
+<span class="logo-mark" aria-hidden="true" data-logo="tent"></span>
+<span class="brand-text">GATHERGRID</span>
+</button>
+<a href="#posted" class="side-posted" title="Posts (Audience View)" aria-label="Posts">
+<span class="posted-ico" aria-hidden="true" data-i="list"></span>
+<span class="side-label">Posted</span>
+</a>
+<hr class="side-sep" aria-hidden="true">
+<nav class="side-nav" aria-label="App navigation">
+<a href="#dashboard" title="Current Activity" aria-label="Current Activity"><span class="chev" aria-hidden="true">›</span><span class="side-label">Current Activity</span></a>
+<a href="#create" title="Create Event" aria-label="Create Event"><span class="chev" aria-hidden="true">›</span><span class="side-label">Create Event</span></a>
+<a href="#events" title="Publish Event" aria-label="Publish Event"><span class="chev" aria-hidden="true">›</span><span class="side-label">Publish Event</span></a>
+<a href="#history" title="History" aria-label="History"><span class="chev" aria-hidden="true">›</span><span class="side-label">History</span></a>
+</nav>
+</aside>
+
 <div class="main">
+<div class="app-top">
+<ol class="ce-steps" id="ce-steps" aria-label="Event workflow">
+<li class="cur" data-step="1"><span class="s-dot">1</span></li>
+<li class="line" aria-hidden="true"></li>
+<li data-step="2"><a href="#events" class="s-link"><span class="s-dot">2</span><span class="s-txt">PUBLISH EVENT</span></a></li>
+<li class="line" aria-hidden="true"></li>
+<li data-step="3"><a href="#history" class="s-link"><span class="s-dot">3</span><span class="s-txt">HISTORY</span></a></li>
+</ol>
+<h1 class="posts-top-title" id="posts-top-title" tabindex="-1" hidden>Posts</h1>
+<div class="app-user">
+<button class="tt app-tt" id="tt-app" type="button" aria-label="Switch to dark theme"></button>
+<div class="user-chip">
+<span class="avatar" aria-hidden="true" data-i="user"></span>
+<div class="user-meta"><small>Hello!</small><strong id="user-name">Organizer</strong></div>
+</div>
+<a class="btn btn-o sm" href="#home" id="out-app">Log out</a>
+</div>
+</div>
+
 <div id="p-dashboard"></div>
+
 <div id="p-create" hidden>
-<h1 id="ch" tabindex="-1">Create event</h1><p>Complete four short steps to publish.</p>
-<ol class="stp" id="stp"><li>Details</li><li>Venue &amp; time</li><li>Capacity</li><li>Review</li></ol>
-<div class="card wz">
-<div class="sp" data-s="1"><label for="ct" style="margin-top:0">Event title</label><input class="in" id="ct" type="text"><label for="cd">Description</label><textarea class="in" id="cd"></textarea><label for="cp">Cover picture (optional)</label><input class="in" id="cp" type="file" accept="image/*" style="padding-top:12px"></div>
-<div class="sp" data-s="2" hidden><label for="cv" style="margin-top:0">Venue</label><input class="in" id="cv" list="vl" placeholder="Type to search venues"><datalist id="vl"><option value="Coastal Arena"><option value="Grand Hall"><option value="City Conference Centre"><option value="Lakeside Pavilion"><option value="Rooftop Garden"><option value="Community Centre"></datalist><label for="cdt">Date</label><input class="in" id="cdt" type="date"><label for="ctm">Time</label><input class="in" id="ctm" type="time"></div>
-<div class="sp" data-s="3" hidden><label for="cc" style="margin-top:0">Capacity (seats)</label><input class="in" id="cc" type="number" min="1"><fieldset><legend>Access type</legend><label class="rd"><input type="radio" name="k" value="Registration" checked> Registration (free)</label><label class="rd"><input type="radio" name="k" value="Tickets"> Tickets (paid)</label></fieldset><div id="prw" hidden><label for="cpr">Ticket price ($)</label><input class="in" id="cpr" type="number" min="1"></div></div>
-<div class="sp" data-s="4" hidden><div id="rv"></div></div>
-<div class="err" id="we" role="alert" style="margin-top:12px"></div>
-<div class="wn"><button class="btn btn-o" id="bk" type="button">Back</button><button class="btn btn-p" id="nx" type="button">Next</button></div>
-</div></div>
+<div class="ce-layout">
+<div class="ce-form-col">
+<div class="ce-head">
+<h1 id="ch" tabindex="-1">Create Event</h1>
+<div class="ce-venue-row">
+<label for="cv">Select Venue</label>
+<div class="pill-select-wrap">
+<select id="cv" class="pill-select">
+<option value="AHA Auditorium">AHA Auditorium</option>
+<option value="Faculty Club">Faculty Club</option>
+<option value="Guest House">Guest House</option>
+<option value="Cafe Lawn">Cafe Lawn</option>
+<option value="FCSE/FEE">FCSE/FEE</option>
+<option value="New Academic Block Lab 1">New Academic Block Lab 1</option>
+<option value="New Academic Block Lab 2">New Academic Block Lab 2</option>
+<option value="New Academic Block Lab 3">New Academic Block Lab 3</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="ce-grid" id="ce-grid">
+<div class="ce-subcol ce-left">
+<div class="fcard">
+<label for="ct">Event Title</label>
+<input class="in pill-in" id="ct" type="text" placeholder="Enter event title">
+</div>
+
+<div class="fcard">
+<label for="cd">Description</label>
+<textarea class="in area-in" id="cd" placeholder="Write a short description of your event..."></textarea>
+</div>
+
+<div class="fcard">
+<label for="ck">Select Type</label>
+<div class="select-wrap">
+<select class="in pill-in" id="ck">
+<option value="Tickets" selected>Tickets</option>
+<option value="Registration">Registration</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="ce-subcol ce-right">
+<div class="fcard media-card">
+<label for="cp">Add Media</label>
+<input id="cp" type="file" accept="image/*" hidden>
+<button type="button" class="media-btn" id="media-btn" aria-label="Add media cover image">
+<span class="media-ico" aria-hidden="true" data-i="video"></span>
+</button>
+<div class="media-preview" id="media-preview" hidden>
+<img id="media-img" alt="Selected cover preview">
+<button type="button" class="media-clear" id="media-clear">Remove</button>
+</div>
+</div>
+
+<div class="fcard" id="prw">
+<label for="cpr">Price (If Ticket · PKR)</label>
+<input class="in pill-in" id="cpr" type="number" min="1" placeholder="PKR 0">
+</div>
+
+<div class="fcard">
+<label for="cc">Capacity (Seats)</label>
+<input class="in pill-in" id="cc" type="number" min="1" value="100" placeholder="100">
+</div>
+
+<div class="err" id="we" role="alert"></div>
+<button class="btn btn-p request-btn" id="nx" type="button">Request!</button>
+</div>
+</div>
+</div>
+
+<aside class="ce-cal-col" aria-label="Dates Available">
+<div class="cal-panel">
+<h2 class="cal-title">DATES AVAILABLE</h2>
+<div class="search-pill">
+<span class="search-ico" aria-hidden="true" data-i="search"></span>
+<input type="text" id="ce-search" placeholder="Search date" aria-label="Search date">
+</div>
+
+<div class="ce-month-bar">
+<button type="button" class="cb sm-cb" id="ce-prev-m" aria-label="Previous month">‹</button>
+<span id="ce-month-label">October</span>
+<button type="button" class="cb sm-cb" id="ce-next-m" aria-label="Next month">›</button>
+</div>
+
+<div class="ce-cal-grid" id="ce-cal-grid"></div>
+
+<hr class="cal-sep">
+
+<div class="time-section">
+<span class="time-label">Select time</span>
+<div class="time-pills" id="ce-time-pills">
+<button type="button" class="tpill" data-time="10:00 AM">10:00 AM</button>
+<button type="button" class="tpill active" data-time="3:00 PM">3:00 PM</button>
+<button type="button" class="tpill" data-time="7:00 PM">7:00 PM</button>
+</div>
+<div class="custom-time-row">
+<label for="ctm-custom" class="sr-only">Custom time</label>
+<input type="time" id="ctm-custom" class="in pill-in time-custom" aria-label="Or pick custom time">
+</div>
+</div>
+
+<input type="hidden" id="cdt">
+<input type="hidden" id="ctm" value="3:00 PM">
+
+<div class="confirm-note" id="ce-confirm-note" aria-live="polite"></div>
+<button type="button" class="btn btn-p confirm-btn" id="ce-confirm">Confirm</button>
+</div>
+</aside>
+</div>
+</div>
+
 <div id="p-events" hidden></div>
+<div id="p-posted" hidden></div>
 <div id="p-history" hidden></div>
-</div></div>
+</div>
+</div>
 </main>
 <footer>© 2026 GatherGrid</footer>
 <script src="script.js"></script>
