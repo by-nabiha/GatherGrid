@@ -59,7 +59,7 @@
         passwordInput,
         isStrongPassword(passwordInput.value) ? "" : "Use at least 8 characters, including a number.",
       ),
-      setFieldError("signup-terms-error", null, termsInput.checked ? "" : "Please agree to continue."),
+      setFieldError("signup-terms-error", termsInput, termsInput.checked ? "" : "Please agree to continue."),
     ];
     const passwordOk = results[2];
 
@@ -70,6 +70,18 @@
       createAccount();
     } else {
       byId("signup-notice").hidden = true;
+      GG.toast({
+        type: "error",
+        title: "Fix these to create your account",
+        items: [
+          [nameInput, "Enter your full name", "signup-name"],
+          [emailInput, "Enter a valid email", "signup-email"],
+          [passwordInput, "Password needs 8+ characters and a number", "signup-password"],
+          [termsInput, "Agree to the Terms and Privacy Policy", "signup-terms"],
+        ]
+          .filter(([input]) => input.getAttribute("aria-invalid") === "true")
+          .map(([, text, focus]) => ({ text, focus })),
+      });
       const firstInvalid = document.querySelector('#signup-form [aria-invalid="true"]');
       if (firstInvalid) firstInvalid.focus();
     }
@@ -126,6 +138,11 @@
         byId("login-password"),
         "Email or password is incorrect. New here? Create an account first.",
       );
+      GG.toast({
+        type: "error",
+        title: "Could not log you in",
+        items: [{ text: "Email or password is incorrect", hint: "Check for typos, or create an account if you are new.", focus: "login-password" }],
+      });
       return;
     }
 
@@ -152,6 +169,11 @@
   }
 
   function logOut() {
+    Object.values(state.coverImages).forEach((url) => URL.revokeObjectURL(url));
+    state.coverImages = {};
+    state.events = [];
+    state.history = [];
+    state.pendingDeleteId = null;
     state.currentUser = null;
     GG.storage.clearSession();
   }

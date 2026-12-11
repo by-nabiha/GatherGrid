@@ -47,7 +47,7 @@
   function renderSelectedDayDetails() {
     if (!calendar.selectedDay) return "";
     const rows = state.events
-      .filter((event) => event.date === calendar.selectedDay)
+      .filter((event) => event.status !== "draft" && event.date === calendar.selectedDay)
       .map(
         (event) =>
           `<p><b>${escapeHtml(event.title)}</b> · ${escapeHtml(event.time)} · ${escapeHtml(event.venue)}</p>`,
@@ -84,7 +84,6 @@
   }
 
   function renderStats() {
-    const today = todayISO();
     const published = state.events.filter((event) => event.status !== "draft");
     const drafts = state.events.filter((event) => event.status === "draft");
     const stats = [
@@ -99,8 +98,8 @@
           : "Your published events will appear here.",
       },
       {
-        label: "Upcoming",
-        value: published.filter((event) => event.date && event.date >= today).length,
+        label: "Upcoming & live",
+        value: published.filter((event) => GG.eventPhase(event) !== "completed").length,
         color: "var(--yellow)",
         icon: "calendar",
         className: "st-upcoming",

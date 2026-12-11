@@ -26,6 +26,9 @@ js/
   auth.js             sign up, log in, log out, form validation
   router.js           hash routing and the login guard
   main.js             start-up, runs last
+  registrations.js    Contains rejistration logic 
+  toast.js            Notification pop ups on screen
+  event-utlis.js      event phase (upcoming / live / completed) and list filtering.
   views/
     event-card.js     event card used by dashboard and published events
     dashboard.js      metrics, calendar, recent events

@@ -1,3 +1,12 @@
+/* Fonts are bundled in /fonts so the app looks the same offline. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url("fonts/inter-latin-400-normal.woff2") format("woff2");}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url("fonts/inter-latin-500-normal.woff2") format("woff2");}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url("fonts/inter-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url("fonts/inter-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url("fonts/inter-latin-800-normal.woff2") format("woff2");}
+@font-face{font-family:Merriweather;font-style:normal;font-weight:700;font-display:swap;src:url("fonts/merriweather-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:Merriweather;font-style:normal;font-weight:900;font-display:swap;src:url("fonts/merriweather-latin-900-normal.woff2") format("woff2");}
+
 :root {
   --bg: #d7e2d3;
   --panel: #eaf0e8;
@@ -81,12 +90,11 @@ body {
   background: var(--bg);
   color: var(--body);
   font:
-    400 16px/1.65 Inter,
+    400 16px/1.65 Georgia,
     system-ui,
     -apple-system,
     "Segoe UI",
     Roboto,
-    Popins,
     sans-serif;
 }
 h1,
@@ -101,7 +109,7 @@ h3 {
   font-size: 16px;
 }
 label {
-  font-size: 15px;
+  font-size: 14px;
 }
 a {
   color: var(--gd);
@@ -174,7 +182,7 @@ nav {
   text-decoration: none;
   color: var(--body);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
 }
 .links a:hover {
   color: var(--ink);
@@ -188,7 +196,7 @@ nav {
   border-radius: 999px;
   border: 1.5px solid transparent;
   font:
-    600 16px Georgia,
+    600 16px Inter,
     system-ui,
     sans-serif;
   cursor: pointer;
@@ -281,7 +289,7 @@ h1 span {
   color: var(--gd);
 }
 .lead {
-  font-size: 19px;
+  font-size: 18px;
   max-width: 620px;
   margin: 0 auto;
 }
@@ -374,7 +382,7 @@ h2 {
 }
 .card p {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 .quote {
   background: var(--mint);
@@ -401,7 +409,7 @@ h2 {
   font-style: normal;
   font-weight: 600;
   color: var(--gd);
-  font-size: 15px;
+  font-size: 14px;
 }
 .steps {
   counter-reset: s;
@@ -437,7 +445,7 @@ h2 {
   margin-bottom: 4px;
 }
 .steps span {
-  font-size: 15px;
+  font-size: 14px;
 }
 .final {
   background: var(--bg);
@@ -472,7 +480,7 @@ h2 {
   display: inline-block;
   margin: 0 0 16px 8px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 label {
   display: block;
@@ -528,12 +536,12 @@ input[aria-invalid="true"] {
 }
 .err {
   color: var(--err);
-  font-size: 13px;
+  font-size: 14px;
   min-height: 18px;
   margin-top: 4px;
 }
 .hint {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--soft);
 }
 .row {
@@ -575,7 +583,7 @@ input[aria-invalid="true"] {
 .alt {
   text-align: center;
   margin: 20px 0 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 footer {
   padding: 28px 20px 36px;
@@ -588,7 +596,7 @@ footer {
 }
 .n {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gd);
   margin-bottom: 10px;
@@ -1055,7 +1063,7 @@ textarea.in {
 }
 .chip {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 999px;
@@ -1107,18 +1115,18 @@ textarea.in {
 }
 .guide-eyebrow {
   color: var(--gd);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 .create-guide h2 {
   margin: 8px 0 4px;
-  font-size: 21px;
+  font-size: 22px;
 }
 .guide-intro {
   margin: 0 0 18px !important;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 .guide-progress {
   display: grid;
@@ -1147,7 +1155,7 @@ textarea.in {
 }
 .guide-progress strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 .readiness-list {
   display: grid;
@@ -1184,7 +1192,7 @@ textarea.in {
   border-radius: 50%;
   background: var(--surface);
   color: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 .readiness-list .is-current .readiness-mark {
@@ -1209,20 +1217,20 @@ textarea.in {
 }
 .guide-tip span {
   color: var(--gd);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 .guide-tip p {
   margin: 6px 0 0;
   color: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .guide-footnote {
   margin: 12px 0 0;
   color: var(--soft);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .ce-layout {
@@ -1246,7 +1254,7 @@ textarea.in {
 }
 .ce-venue-row label {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
 }
 .ce-venue-row input {
@@ -1273,7 +1281,7 @@ textarea.in {
 }
 .form-section-title {
   margin: 0 0 12px !important;
-  font-size: 19px !important;
+  font-size: 18px !important;
   letter-spacing: -0.02em;
 }
 .sp > label:first-of-type {
@@ -1388,7 +1396,7 @@ textarea.in {
 .sm-cb {
   width: 32px;
   height: 32px;
-  font-size: 17px;
+  font-size: 18px;
 }
 .ce-cal-grid {
   display: grid;
@@ -1412,7 +1420,7 @@ textarea.in {
   border-radius: 50%;
   background: transparent;
   color: var(--body);
-  font: 500 13px Inter, system-ui, sans-serif;
+  font: 500 14px Inter, system-ui, sans-serif;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -1525,11 +1533,11 @@ textarea.in {
   gap: 4px;
 }
 .media-btn-copy strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 .media-btn-copy small {
   color: var(--soft);
-  font-size: 11px;
+  font-size: 12px;
 }
 .media-preview {
   display: grid;
@@ -1584,7 +1592,7 @@ textarea.in {
 .field-meta,
 .field-hint {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 .field-meta {
   margin-top: 5px;
@@ -1760,13 +1768,13 @@ textarea.in {
 }
 .post-type {
   color: var(--gd);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 .post-owner {
   overflow: hidden;
   color: var(--soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1806,7 +1814,7 @@ textarea.in {
   padding-top: 8px;
   border-top: 1px solid var(--line);
   color: var(--body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .post-meta span {
@@ -1853,7 +1861,7 @@ textarea.in {
 }
 .posted-filter span {
   opacity: 0.78;
-  font-size: 11px;
+  font-size: 12px;
 }
 .posted-count {
   color: var(--soft);
@@ -1871,12 +1879,12 @@ textarea.in {
 .post-price-pill {
   min-height: 34px;
   padding: 0 13px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .post-notice {
   margin: 0;
   color: var(--gd);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .management-empty {
@@ -1889,7 +1897,7 @@ textarea.in {
 }
 .management-empty h2,
 .analytics-note h2 {
-  font-size: 20px;
+  font-size: 22px;
   margin: 0 0 8px;
 }
 .management-empty p,
@@ -2157,7 +2165,7 @@ body.inapp header nav {
 }
 body.inapp .logo {
   gap: 9px;
-  font-size: 17px;
+  font-size: 18px;
 }
 body.inapp .logo-mark {
   width: 32px;
@@ -2178,7 +2186,7 @@ body.inapp .links .topbar-profile {
   gap: 9px;
   margin-right: 4px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 body.inapp #app-user-avatar {
@@ -2209,7 +2217,7 @@ body.inapp #logout-link {
   padding: 0 16px;
   border-radius: 14px;
   box-shadow: none;
-  font-size: 13px;
+  font-size: 14px;
 }
 .app {
   width: min(calc(100% - 56px), 1496px);
@@ -2417,7 +2425,7 @@ body.inapp #logout-link {
 }
 .main h2 {
   color: var(--ink);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -2514,7 +2522,7 @@ body.inapp #logout-link {
 }
 .st b {
   color: var(--ink);
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
@@ -2551,7 +2559,7 @@ body.inapp #logout-link {
 }
 .st-featured span {
   margin-top: 10px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .st-featured small {
   max-width: 240px;
@@ -2653,7 +2661,7 @@ body.inapp #logout-link {
   border-color: var(--line);
   background: var(--surface);
   border-radius: 12px;
-  font-size: 17px;
+  font-size: 18px;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
 .cg {
@@ -2662,7 +2670,7 @@ body.inapp #logout-link {
 .wd {
   padding: 6px 0;
   color: var(--soft);
-  font-size: 11px;
+  font-size: 12px;
 }
 .dy {
   position: relative;
@@ -2719,7 +2727,7 @@ button.dy:hover {
   gap: 7px;
   margin-top: 14px;
   color: var(--soft);
-  font-size: 11px;
+  font-size: 12px;
 }
 .lg i {
   width: 7px;
@@ -2759,19 +2767,19 @@ button.dy:hover {
 }
 .ev h3 {
   margin: 2px 0 7px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
 .ev > p {
   color: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .chip {
   padding: 5px 11px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .state-chip,
@@ -2817,11 +2825,11 @@ button.dy:hover {
   border-color: var(--line);
   border-radius: 16px;
   background: var(--card);
-  font-size: 13px;
+  font-size: 14px;
 }
 .hist small {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .empty {
   padding: 26px;
@@ -2839,7 +2847,7 @@ button.dy:hover {
 }
 .management-empty h2,
 .analytics-note h2 {
-  font-size: 19px;
+  font-size: 18px;
 }
 .analytics-stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2880,7 +2888,7 @@ button.dy:hover {
   min-height: 34px;
   padding: 0 13px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ce-layout {
   grid-template-columns: minmax(0, 1fr) 316px;
@@ -2940,7 +2948,7 @@ button.dy:hover {
   border-radius: 999px;
   background: color-mix(in srgb, var(--card) 80%, transparent);
   color: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .create-progress li span {
@@ -2951,7 +2959,7 @@ button.dy:hover {
   border-radius: 50%;
   background: var(--mint);
   color: var(--gd);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .ce-venue-row {
@@ -2986,7 +2994,7 @@ button.dy:hover {
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
 }
 .ce-venue-select .ce-venue-row {
   margin: 0;
@@ -3033,7 +3041,7 @@ button.dy:hover {
   min-height: 42px;
   padding-right: 16px;
   padding-left: 16px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .ce-form-col .text-button {
   font-size: 14px;
@@ -3056,7 +3064,7 @@ button.dy:hover {
   gap: 8px;
   margin: 0 0 12px !important;
   font-family: Merriweather, Georgia, serif;
-  font-size: 19px !important;
+  font-size: 18px !important;
   font-weight: 700;
 }
 .sp > label {
@@ -3077,7 +3085,7 @@ button.dy:hover {
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
 }
 .sp textarea.in {
   min-height: 92px;
@@ -3101,7 +3109,7 @@ button.dy:hover {
 .field-meta,
 .field-hint {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .field-meta {
@@ -3131,7 +3139,7 @@ button.dy:hover {
   margin: 0 0 7px;
   padding: 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
 }
 .sp .attendee-config {
@@ -3199,7 +3207,7 @@ button.dy:hover {
 }
 .ce-month-bar {
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .ce-cal-grid {
   gap: 4px;
@@ -3249,7 +3257,7 @@ button.dy:hover {
 .cal-range-summary span {
   margin-bottom: 3px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .cal-range-summary strong {
@@ -3262,7 +3270,7 @@ button.dy:hover {
   min-height: 0;
   margin-top: 8px;
   line-height: 1.45;
-  font-size: 13px;
+  font-size: 14px;
 }
 .confirm-note:empty {
   display: none;
@@ -3276,7 +3284,7 @@ button.dy:hover {
 }
 .time-label {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 .tpill {
@@ -3311,7 +3319,7 @@ button.dy:hover {
 }
 .confirm-btn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .create-actions {
   display: flex;
@@ -3337,7 +3345,7 @@ button.dy:hover {
 }
 .create-actions .btn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .ce-card-config .media-btn {
   display: flex;
@@ -3357,14 +3365,14 @@ button.dy:hover {
   min-width: 0;
 }
 .ce-card-config .media-btn-copy strong {
-  font-size: 15px;
+  font-size: 14px;
 }
 .ce-card-config .media-btn-copy small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .optional-note {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .ce-entry-settings {
@@ -3653,7 +3661,7 @@ input:focus,
   body.inapp #logout-link {
     min-height: 36px;
     padding: 0 11px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .app,
   .app.collapsed {
@@ -3679,7 +3687,7 @@ input:focus,
   .side-nav a {
     min-height: 40px;
     padding: 0 9px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .side .ico {
     width: 28px;
@@ -3724,10 +3732,10 @@ input:focus,
     margin-bottom: 8px;
   }
   .st b {
-    font-size: 23px;
+    font-size: 24px;
   }
   .st span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .dg {
     gap: 13px;
@@ -3741,7 +3749,7 @@ input:focus,
   }
   .create-progress li {
     padding-right: 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .sp {
     padding: 16px;
@@ -3762,16 +3770,213 @@ input:focus,
   }
   body.inapp #logout-link::after {
     content: "↗";
-    font-size: 15px;
+    font-size: 14px;
   }
   .side-nav a {
     gap: 5px;
     padding: 0 7px;
   }
   .side-nav .side-label {
-    font-size: 10px;
+    font-size: 12px;
   }
   .side-posted {
-    font-size: 11px;
+    font-size: 12px;
   }
+}
+
+/* ===== Toasts (pop-up notifications) ===== */
+#toasts {
+  position: fixed;
+  inset: 84px 16px auto auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  width: min(335px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  pointer-events: none;
+  z-index: 1000;
+}
+#toasts:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 28px 1fr 24px;
+  gap: 10px;
+  align-items: start;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-left-width: 6px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.35);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  animation: toast-in 0.22s ease-out;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+.toast-error { max-height: 55vh; }
+.toast-success { border-left-color: var(--green); }
+.toast-error { border-left-color: var(--err); }
+.toast-warning { border-left-color: var(--peach); }
+.toast-info { border-left-color: var(--purple); }
+.toast-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #16311f;
+  background: var(--green);
+}
+.toast-error .toast-ico { background: var(--err); color: #fff; }
+.toast-warning .toast-ico { background: var(--peach); }
+.toast-info .toast-ico { background: var(--purple); }
+.toast-body strong { display: block; font-size: 14px; line-height: 1.35; }
+.toast-body ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.toast-body li button {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.toast-body li button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.toast-body li small { display: block; color: var(--body); margin-top: 2px; font-size: 14px; }
+.toast-x {
+  all: unset;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--soft);
+  text-align: center;
+}
+.toast-x:hover { color: var(--ink); }
+.toast-x:focus-visible { outline: 2px solid var(--focus); border-radius: 6px; }
+.in[aria-invalid="true"] { border-color: var(--err); box-shadow: 0 0 0 2px color-mix(in srgb, var(--err) 25%, transparent); }
+@media (max-width: 560px) {
+  #toasts { inset: auto 12px 12px 12px; width: auto; }
+}
+
+/* ===== Phase / status chips ===== */
+.phase-chip, .state-chip { margin-left: 4px; }
+.phase-upcoming { background: var(--mint); }
+.phase-live { background: var(--green); }
+.phase-completed { background: var(--surface); color: var(--body); border: 1px solid var(--line); }
+.st-ok { background: var(--mint); }
+.st-wait { background: var(--yellow); }
+.st-bad { background: color-mix(in srgb, var(--err) 22%, var(--card)); color: var(--ink); }
+.mg-table .chip { margin: 0 4px 4px 0; font-size: 12px; padding: 2px 10px; }
+
+/* ===== Search & filter bar ===== */
+.filter-bar {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.filter-bar .in { margin: 0; }
+.post-closed { font-weight: 600; color: var(--body); }
+.post-header { flex-wrap: wrap; }
+
+/* ===== Public registration page ===== */
+#v-register { max-width: 720px; }
+.reg-box h1 { margin-top: 10px; }
+.reg-tickets { margin: 14px 0 6px; }
+.reg-confirm { text-align: center; padding: 8px 0; }
+.reg-code {
+  font: 800 32px/1.2 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  background: var(--mint);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 8px 0 12px;
+}
+
+/* ===== Management tables, analytics ===== */
+.mg-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 16px 0 10px; }
+.mg-toolbar .in { margin: 0; min-width: 160px; width: auto; }
+.mg-toolbar input[type="search"] { flex: 1; min-width: 220px; }
+.mg-pick { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.mg-pick .in { min-width: 240px; width: auto; }
+.mg-summary { margin: 4px 0 14px; color: var(--body); }
+.mg-sub { font-size: 18px; margin: 22px 0 10px; }
+.mg-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.mg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mg-table th, .mg-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mg-table tr:last-child td { border-bottom: 0; }
+.mg-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--soft); }
+.mg-table small { display: block; color: var(--body); font-size: 12px; margin-top: 2px; }
+.mg-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mg-checkin { margin: 18px 0; }
+.mg-checkin form { display: flex; gap: 10px; flex-wrap: wrap; }
+.mg-checkin .in { flex: 1; min-width: 200px; margin: 0; text-transform: uppercase; }
+.mg-meter { height: 6px; border-radius: 6px; background: var(--surface); margin-top: 6px; overflow: hidden; }
+.mg-meter span { display: block; height: 100%; background: var(--green); }
+.mg-chart { display: flex; gap: 6px; align-items: end; height: 150px; padding-top: 10px; }
+.mg-bar { flex: 1; display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; font-size: 12px; }
+.mg-bar span { align-self: end; background: var(--green); border-radius: 6px 6px 0 0; min-height: 2px; }
+.mg-bar b { font-size: 12px; }
+.mg-bar small { color: var(--soft); }
+.analytics-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.analytics-stats + .card { margin-top: 18px; }
+
+/* ===== Typography system =====
+   UI text: Inter.  Headings: Merriweather.
+   Scale: 12 caption/chip · 14 body & controls · 16 inputs · 18 card title · 22 section · 26–32 page title */
+:root {
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: Merriweather, Georgia, serif;
+}
+body { font-family: var(--font-ui); }
+button, input, select, textarea, table { font-family: var(--font-ui); }
+body.inapp .main :is(h1, h2, h3) { font-family: var(--font-heading); }
+body.inapp .main h1,
+body.inapp .main > div:not(#p-dashboard) > h1,
+body.inapp .main .wb h1,
+body.inapp #create-heading {
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+body.inapp .main h2,
+body.inapp .main > div h2,
+body.inapp .main .form-section-title { font-size: 22px; line-height: 1.25; font-weight: 700; }
+body.inapp .main h3,
+body.inapp .main .post-title { font-size: 18px; line-height: 1.35; font-weight: 700; }
+body.inapp .main > div > p,
+body.inapp .main .wb p { font-size: 14px; line-height: 1.6; }
+body.inapp .main :is(label, legend) { font-size: 14px; }
+body.inapp .main :is(.btn, button.btn) { font-size: 14px; font-weight: 600; }
+body.inapp .main :is(input.in, select.in, textarea.in) { font-size: 16px; }
+body.inapp .main .chip { font-size: 12px; font-weight: 600; }
+body.inapp .main small { font-size: 12px; }
+body.inapp .cal-title { font-size: 22px !important; }
+
+p,
+label,span,b,strong,small,summary {
+  font-family: Georgia, serif;
+}
+.hint {
+  color: var(--body) !important;
+  font-family: Georgia, serif !important;
+}
+.btn {
+  font-family: Georgia, serif;
 }

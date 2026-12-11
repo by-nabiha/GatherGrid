@@ -20,6 +20,7 @@
     GG.dashboard.init();
     GG.eventsView.init();
     GG.createEvent.init();
+    GG.managementViews.init();
     GG.initRouter();
   }
 

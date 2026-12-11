@@ -21,12 +21,13 @@
     "tickets",
     "analytics",
   ];
-  const VIEWS = ["home", "login", "signup", "app"];
+  const VIEWS = ["home", "login", "signup", "register", "app"];
 
   const PAGE_TITLES = {
     home: "GatherGrid – Event management & registration",
     login: "Log in – GatherGrid",
     signup: "Sign up – GatherGrid",
+    register: "Register – GatherGrid",
     app: "Dashboard – GatherGrid",
   };
   const PANE_TITLES = {
@@ -76,10 +77,13 @@
   }
 
   function route() {
-    const hash = location.hash.slice(1);
+    const rawHash = location.hash.slice(1);
+    const [hash, ...hashArgs] = rawHash.split("/"); // "register/<owner>/<eventId>" has arguments
     let view;
 
-    if (APP_PANES.includes(hash)) {
+    if (hash === "register") {
+      view = "register";
+    } else if (APP_PANES.includes(hash)) {
       if (!state.currentUser) {
         location.hash = "login"; // not logged in: bounce to the login screen
         return;
@@ -106,6 +110,10 @@
 
     if (view === "app") {
       openAppPane(hash);
+    } else if (view === "register") {
+      GG.registerView.render(hashArgs);
+      window.scrollTo(0, 0);
+      GG.focusHeading(byId("v-register"));
     } else if (view !== "home") {
       window.scrollTo(0, 0);
       GG.focusHeading(byId("v-" + view));
@@ -153,7 +161,29 @@
     sidebarButton.addEventListener("click", () => {
       setSidebarCollapsed(!app.classList.contains("collapsed"), true);
     });
-    window.addEventListener("hashchange", route);
+    // Warn before leaving the create form with unsaved changes.
+    let reverting = false;
+    window.addEventListener("hashchange", (event) => {
+      if (reverting) {
+        reverting = false;
+        return;
+      }
+      const oldHash = event.oldURL ? new URL(event.oldURL).hash.slice(1) : "";
+      if (
+        oldHash === "create" &&
+        location.hash.slice(1) !== "create" &&
+        GG.createEvent.isDirty() &&
+        !window.confirm("You have unsaved changes on this event. Leave without saving?")
+      ) {
+        reverting = true;
+        location.hash = "create";
+        return;
+      }
+      route();
+    });
+    window.addEventListener("beforeunload", (event) => {
+      if (state.currentUser && GG.createEvent.isDirty()) event.preventDefault();
+    });
     route();
   };
 })(window.GatherGrid);

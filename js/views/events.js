@@ -5,22 +5,31 @@
   const { byId, escapeHtml, state } = GG;
 
   function noticeHtml() {
-    const notice = state.eventsNotice
-      ? `<div class="ok" role="status">${escapeHtml(state.eventsNotice)}</div>`
-      : "";
+    if (state.eventsNotice) GG.toast({ type: "success", title: state.eventsNotice });
     state.eventsNotice = "";
-    return notice;
+    return "";
+  }
+
+  const ownFilters = { q: "", category: "all", format: "all", access: "all", when: "all" };
+  const postedFilters = { q: "", category: "all", format: "all", access: "all", when: "open" };
+
+  function ownListHtml() {
+    const all = state.events.filter((event) => event.status !== "draft");
+    const events = GG.filterEvents(all, ownFilters);
+    return events.length
+      ? `<div class="evs">${events.map((event) => GG.renderEventCard(event, true)).join("")}</div>`
+      : '<div class="card empty"><p>No events match your search or filters.</p></div>';
   }
 
   function render() {
     const events = state.events.filter((event) => event.status !== "draft");
     const list = events.length
-      ? `<div class="evs">${events.map((event) => GG.renderEventCard(event, true)).join("")}</div>`
+      ? `${GG.filterBarHtml("own", ownFilters, true)}<div id="own-results">${ownListHtml()}</div>`
       : state.events.some((event) => event.status === "draft")
         ? '<div class="card empty"><p>No published events yet. Resume a draft or create an event.</p><a class="btn btn-o" href="#drafts">View drafts</a> <a class="btn btn-p" href="#create">Create event</a></div>'
         : GG.EMPTY_EVENTS_HTML;
     byId("p-events").innerHTML =
-      `<h1 tabindex="-1">Published events</h1><p>Manage your published events.</p>${noticeHtml()}<div class="event-list">${list}</div>`;
+      `<h1 tabindex="-1">My events</h1><p>Manage your published events and share their sign-up links.</p>${noticeHtml()}<div class="event-list">${list}</div>`;
   }
 
   function renderDrafts() {
@@ -44,43 +53,38 @@
       `<h1 tabindex="-1">Drafts</h1><p>Resume an unfinished event or remove a draft.</p>${noticeHtml()}<div class="event-list">${list}</div>`;
   }
 
-  function renderPosted() {
-    const allEvents = GG.data.loadPublishedEvents();
-    const myEmail = state.currentUser.email.toLowerCase();
-    const myEvents = allEvents.filter(
-      (event) => event.ownerEmail.toLowerCase() === myEmail,
-    );
-    const scope = state.postedScope === "mine" ? "mine" : "all";
-    const events = scope === "mine" ? myEvents : allEvents;
+  const signupLink = (ownerEmail, id) =>
+    `#register/${encodeURIComponent(ownerEmail)}/${id}`;
+
+  function postedFeedHtml(allEvents, myEmail, scope) {
+    const base = scope === "mine" ? allEvents.filter((e) => e.ownerEmail.toLowerCase() === myEmail) : allEvents;
+    const events = GG.filterEvents(base, postedFilters);
     const cards = events
       .map((event) => {
         const isMine = event.ownerEmail.toLowerCase() === myEmail;
+        const phase = GG.eventPhase(event);
         const image = isMine && state.coverImages[event.id]
           ? `<div class="post-media"><img src="${escapeHtml(state.coverImages[event.id])}" alt="${escapeHtml(event.title)}"></div>`
           : '<div class="post-media post-media-placeholder" aria-hidden="true"></div>';
-        const place =
-          event.format === "online"
-            ? "Online event"
-            : [event.venue, event.city].filter(Boolean).join(" · ");
+        const place = event.format === "online" ? "Online event" : [event.venue, event.city].filter(Boolean).join(" · ");
         const access =
           event.kind === "Tickets"
-            ? `Paid tickets · ${escapeHtml(event.currency)} ${Number(event.price || (event.tickets[0] && event.tickets[0].price) || 0).toLocaleString()}`
+            ? `Tickets from ${escapeHtml(event.currency)} ${Number(event.price || (event.tickets[0] && event.tickets[0].price) || 0).toLocaleString()}`
             : "Free registration";
-        const dateRange = [
-          event.date,
-          event.endDate && event.endDate !== event.date ? event.endDate : "",
-        ].filter(Boolean).join(" – ");
-        const timeRange = [event.startTime || event.time, event.endTime]
-          .filter(Boolean)
-          .join("–");
-        const schedule = [dateRange, timeRange]
-          .filter(Boolean)
-          .map(escapeHtml)
-          .join(" · ");
+        const dateRange = [event.date, event.endDate && event.endDate !== event.date ? event.endDate : ""].filter(Boolean).join(" – ");
+        const timeRange = [event.startTime || event.time, event.endTime].filter(Boolean).join("–");
+        const schedule = [dateRange, timeRange].filter(Boolean).map(escapeHtml).join(" · ");
+        const regs = GG.regs.forEvent(event.ownerEmail, event.id);
+        const closed = GG.regs.closedReason(event, regs);
+        const left = GG.regs.availability(event, regs).left;
+        const action = closed
+          ? `<span class="post-closed">${escapeHtml(closed)}</span>`
+          : `<a class="btn btn-p post-price-pill" href="${signupLink(event.ownerEmail, event.id)}">Register · ${access}</a>`;
         return `<article class="post-card">
           ${image}
           <div class="post-header">
             <span class="chip">${escapeHtml(event.category || "Event")}</span>
+            <span class="chip phase-chip phase-${phase}">${GG.PHASE_LABELS[phase]}</span>
             <span class="post-owner">${isMine ? "Your event" : escapeHtml(event.organizerName)}</span>
           </div>
           <h2 class="post-title">${escapeHtml(event.title || "Untitled event")}</h2>
@@ -89,32 +93,72 @@
             <div class="post-meta">
               ${schedule ? `<span>${schedule}</span>` : ""}
               <span>${escapeHtml(place || "Location to be announced")}</span>
-              <span>${escapeHtml(event.kind === "Tickets" ? "Ticketed" : "Registration")} · ${Number(event.capacity) || 0} seats</span>
+              <span>${escapeHtml(event.kind === "Tickets" ? "Ticketed" : "Free")} · ${left} of ${Number(event.capacity) || 0} seats left</span>
             </div>
           </div>
-          <div class="post-foot">
-            <button type="button" class="btn btn-p post-price-pill" data-post-act="${escapeHtml(event.id)}">${access}</button>
-            <span class="post-notice" id="post-notice-${escapeHtml(event.id)}" aria-live="polite"></span>
-          </div>
+          <div class="post-foot">${action}</div>
         </article>`;
       })
       .join("");
+    const count = `${events.length} ${events.length === 1 ? "event" : "events"}`;
     const content = cards
       ? `<div class="posts-feed">${cards}</div>`
-      : scope === "mine" && allEvents.length
-        ? '<div class="card empty"><p>You have not posted an event yet.</p><a class="btn btn-p" href="#create">Create event</a></div>'
-        : '<div class="card empty"><p>No published events are saved in this browser yet.</p><a class="btn btn-p" href="#create">Create event</a></div>';
+      : base.length
+        ? '<div class="card empty"><p>No events match your search or filters.</p></div>'
+        : scope === "mine"
+          ? '<div class="card empty"><p>You have not posted an event yet.</p><a class="btn btn-p" href="#create">Create event</a></div>'
+          : '<div class="card empty"><p>No published events are saved in this browser yet.</p><a class="btn btn-p" href="#create">Create event</a></div>';
+    return { content, count };
+  }
+
+  function renderPosted() {
+    const allEvents = GG.data.loadPublishedEvents();
+    const myEmail = state.currentUser.email.toLowerCase();
+    const myCount = allEvents.filter((e) => e.ownerEmail.toLowerCase() === myEmail).length;
+    const scope = state.postedScope === "mine" ? "mine" : "all";
+    const feed = postedFeedHtml(allEvents, myEmail, scope);
     byId("p-posted").innerHTML =
-      `<h1 tabindex="-1">Posted events</h1>
-      <p>Browse published events saved in this browser, or filter to your own.</p>
+      `<h1 tabindex="-1">Browse events</h1>
+      <p>Find published events saved in this browser and register for them.</p>
       <div class="posted-toolbar">
-        <div class="posted-filters" role="group" aria-label="Filter posted events">
+        <div class="posted-filters" role="group" aria-label="Show events from">
           <button type="button" class="posted-filter" data-post-scope="all" aria-pressed="${scope === "all"}">All events <span>${allEvents.length}</span></button>
-          <button type="button" class="posted-filter" data-post-scope="mine" aria-pressed="${scope === "mine"}">My events <span>${myEvents.length}</span></button>
+          <button type="button" class="posted-filter" data-post-scope="mine" aria-pressed="${scope === "mine"}">My events <span>${myCount}</span></button>
         </div>
-        <span class="posted-count" aria-live="polite">${events.length} ${events.length === 1 ? "event" : "events"}</span>
+        <span class="posted-count" id="posted-count" aria-live="polite">${feed.count}</span>
       </div>
-      ${content}`;
+      ${GG.filterBarHtml("posted", postedFilters, true)}
+      <div id="posted-results">${feed.content}</div>`;
+  }
+
+  function refreshFiltered(bar) {
+    if (bar === "posted") {
+      const allEvents = GG.data.loadPublishedEvents();
+      const feed = postedFeedHtml(allEvents, state.currentUser.email.toLowerCase(), state.postedScope === "mine" ? "mine" : "all");
+      byId("posted-results").innerHTML = feed.content;
+      byId("posted-count").textContent = feed.count;
+    } else {
+      byId("own-results").innerHTML = ownListHtml();
+    }
+  }
+
+  function handleFilter(event) {
+    const input = event.target.closest("[data-filter]");
+    const bar = input && input.closest("[data-filter-bar]");
+    if (!bar) return;
+    const target = bar.dataset.filterBar === "posted" ? postedFilters : ownFilters;
+    target[input.dataset.filter] = input.value;
+    refreshFiltered(bar.dataset.filterBar);
+  }
+
+  async function copyLink(id) {
+    const link = location.href.split("#")[0] + signupLink(state.currentUser.email, id);
+    try {
+      await navigator.clipboard.writeText(link);
+      GG.toast({ type: "success", title: "Sign-up link copied", items: [{ text: "It works in this browser only (this prototype has no server)." }] });
+    } catch (error) {
+      GG.toast({ type: "info", title: "Copy this sign-up link", items: [{ text: link }], timeout: 15000 });
+    }
   }
 
   function renderCurrentList() {
@@ -144,12 +188,18 @@
     state.events = remaining;
     state.pendingDeleteId = null;
     try {
+      const owner = state.currentUser.email;
+      GG.regs.save(owner, GG.regs.load(owner).filter((r) => r.eventId !== id));
+    } catch (error) {
+      /* registrations are best-effort here; the event itself is already deleted */
+    }
+    try {
       GG.data.logActivity(`Deleted ${removed.status === "draft" ? "draft" : "event"} "${removed.title || "Untitled"}"`);
     } catch (error) {
       state.appNotice = `The event was deleted, but activity history could not be updated: ${error.message}`;
       GG.showAppNotice(state.appNotice);
     }
-    state.eventsNotice = removed.status === "draft" ? "Draft deleted." : "Event deleted.";
+    state.eventsNotice = removed.status === "draft" ? `Draft deleted: “${removed.title || "Untitled"}”` : `Event deleted: “${removed.title || "Untitled"}”`;
     if (state.coverImages[id]) {
       GG.imageStore.remove(id).catch((error) => {
         state.appNotice = `The event was deleted, but its cover image could not be removed: ${error.message}`;
@@ -194,7 +244,7 @@
       state.appNotice = `The draft was created, but activity history could not be updated: ${error.message}`;
       GG.showAppNotice(state.appNotice);
     }
-    state.eventsNotice = "Event duplicated as a draft.";
+    state.eventsNotice = "Event duplicated as a draft. Edit the dates before publishing.";
     location.hash = "drafts";
   }
 
@@ -206,16 +256,9 @@
       return;
     }
 
-    const previewButton = event.target.closest("[data-post-act]");
-    if (previewButton) {
-      const eventRecord = GG.data.findEvent(Number(previewButton.dataset.postAct));
-      const notice = byId(`post-notice-${previewButton.dataset.postAct}`);
-      if (eventRecord && notice) {
-        notice.textContent =
-          eventRecord.kind === "Tickets"
-            ? `Audience preview: tickets from ${eventRecord.currency} ${Number(eventRecord.price || 0).toLocaleString()}.`
-            : "Audience preview: free registration.";
-      }
+    const linkButton = event.target.closest("[data-copy-link]");
+    if (linkButton) {
+      copyLink(Number(linkButton.dataset.copyLink));
       return;
     }
 
@@ -235,6 +278,10 @@
       byId("p-events").addEventListener("click", handleClick);
       byId("p-drafts").addEventListener("click", handleClick);
       byId("p-posted").addEventListener("click", handleClick);
+      ["p-events", "p-posted"].forEach((id) => {
+        byId(id).addEventListener("input", handleFilter);
+        byId(id).addEventListener("change", handleFilter);
+      });
     },
   };
 })(window.GatherGrid);

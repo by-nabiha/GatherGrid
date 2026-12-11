@@ -16,6 +16,7 @@
     online: "Online",
     hybrid: "Hybrid",
   };
+  let dirty = false;
   let editingId = null;
   let editRequested = false;
   let pendingCover = null;
@@ -104,122 +105,120 @@
     if (step === 4) renderReview();
   }
 
-  function validateStep(step) {
-    if (step === 1) {
-      if (!field("event-title")) return "Enter an event title.";
-      if (!field("event-description")) return "Add an event description.";
-      if (!field("organizer-name")) return "Enter the organizer name.";
-      if (!EMAIL_PATTERN.test(field("organizer-email"))) {
-        return "Enter a valid organizer contact email.";
+  // Collects every problem with the form (not just the first), each with a fix hint
+  // and the id of the field to focus. Used by Publish and shown in the side pop-up.
+  function collectProblems() {
+    const problems = [];
+    const add = (text, hint, focus) => problems.push({ text, hint, focus });
+    const format = byId("event-format").value;
+    const original = editingId ? GG.data.findEvent(editingId) : null;
+    const date = field("event-date");
+    const endDate = field("event-end-date");
+
+    if (!field("event-title")) add("Event title is missing", "Give your event a short, clear name.", "event-title");
+    if (!field("event-description")) add("Description is missing", "Tell attendees what the event is about.", "event-description");
+    if (!field("organizer-name")) add("Organizer name is missing", "Attendees see this as the host.", "organizer-name");
+    if (!EMAIL_PATTERN.test(field("organizer-email"))) add("Organizer email is not valid", "Use a format like name@example.com.", "organizer-email");
+
+    if (format !== "online") {
+      if (!field("event-venue")) add("Venue is missing", "Pick one from the list or type your own.", "event-venue");
+      if (!field("event-address")) add("Venue address is missing", "Add the full address so people can find you.", "event-address");
+      if (!field("event-city")) add("City is missing", "Enter the city of the venue.", "event-city");
+    }
+    if (format !== "physical") {
+      if (!field("event-meeting-link")) add("Online meeting link is missing", "Paste your Zoom, Meet or Teams link.", "event-meeting-link");
+      else if (!/^https?:\/\//i.test(field("event-meeting-link")) || !byId("event-meeting-link").validity.valid) {
+        add("Meeting link is not valid", "It must start with http:// or https://.", "event-meeting-link");
       }
     }
 
-    if (step === 2) {
-      const format = byId("event-format").value;
-      if (format !== "online" && !field("event-venue")) return "Enter a venue name.";
-      if (format !== "online" && !field("event-address")) return "Enter the venue address.";
-      if (format !== "online" && !field("event-city")) return "Enter the venue city.";
-      if (format !== "physical" && !field("event-meeting-link")) {
-        return "Enter the online meeting link.";
-      }
-      if (format !== "physical" && !byId("event-meeting-link").validity.valid) {
-        return "Enter a valid online meeting link.";
-      }
-      if (!field("event-date")) return "Choose the event date.";
-      const original = editingId ? GG.data.findEvent(editingId) : null;
-      if (
-        field("event-date") < todayISO() &&
-        !(original && original.date === field("event-date"))
-      ) {
-        return "Choose today or a future event date.";
-      }
-      if (!field("event-end-date")) return "Choose the event end date.";
-      if (field("event-end-date") < field("event-date")) {
-        return "The event end date cannot be before its start date.";
-      }
-      if (
-        field("event-end-date") < todayISO() &&
-        !(original && original.endDate === field("event-end-date"))
-      ) {
-        return "Choose today or a future event end date.";
-      }
-      if (!field("event-start-time") || !field("event-end-time")) {
-        return "Choose both event start and end times.";
-      }
-      if (!scheduleConfirmed) return "Confirm the event date range and times.";
-      if (
-        field("event-end-date") === field("event-date") &&
-        field("event-end-time") <= field("event-start-time")
-      ) {
-        return "The event end time must be after its start time.";
-      }
-      if (!field("event-timezone")) return "Enter the event time zone.";
+    if (!date || !endDate) {
+      add("Date range not chosen", "Click a start and an end date on the calendar.", "ce-search");
+    } else {
+      if (date < todayISO() && !(original && original.date === date)) add("Start date is in the past", "Pick today or a later date.", "ce-search");
+      if (endDate < date) add("End date is before the start date", "Pick an end date on or after the start.", "ce-search");
+      else if (endDate < todayISO() && !(original && original.endDate === endDate)) add("End date is in the past", "Pick today or a later date.", "ce-search");
+    }
+    if (!field("event-start-time") || !field("event-end-time")) {
+      add("Start or end time missing", "Choose both times in the Date & time panel.", "event-end-time");
+    } else if (date && endDate === date && field("event-end-time") <= field("event-start-time")) {
+      add("End time must be after the start time", "For a one-day event, move the end time later.", "event-end-time");
+    }
+    if (date && endDate && field("event-start-time") && field("event-end-time") && !scheduleConfirmed) {
+      add("Date & time not confirmed", "Press “Confirm date & time” under the calendar.", "ce-confirm");
+    }
+    if (!field("event-timezone")) add("Time zone is missing", "For example Asia/Karachi.", "event-timezone");
+    else {
       try {
         new Intl.DateTimeFormat(undefined, { timeZone: field("event-timezone") });
       } catch {
-        return "Enter a valid time zone, such as Asia/Karachi.";
-      }
-      const opens = field("registration-opens");
-      const closes = field("registration-closes");
-      if (opens && opens > field("event-date")) {
-        return "Registration cannot open after the event date.";
-      }
-      if (opens && closes && closes < opens) {
-        return "Registration cannot close before it opens.";
-      }
-      if (closes && closes > field("event-date")) {
-        return "Registration must close on or before the event date.";
+        add("Time zone is not valid", "Use a name like Asia/Karachi or UTC.", "event-timezone");
       }
     }
 
-    if (step === 3) {
-      const capacity = Number(byId("event-capacity").value);
-      const minimum = Number(byId("event-minimum").value);
-      if (!Number.isInteger(capacity) || capacity < 1) {
-        return "Enter a whole-number capacity of at least 1.";
-      }
-      if (!Number.isInteger(minimum) || minimum < 0 || minimum > capacity) {
-        return "Minimum attendees must be a whole number between 0 and capacity.";
-      }
-      syncQuestions();
-      if (customQuestions.some((question) => !question)) {
-        return "Complete or remove each custom attendee question.";
-      }
-      if (isTicketed()) {
-        const tickets = syncTicketDrafts();
-        if (!tickets.length) return "Add at least one ticket category.";
-        if (tickets.some((ticket) => !ticket.name || !Number.isInteger(ticket.price) || ticket.price < 1)) {
-          return `Each ticket needs a name and a whole-number price of at least 1 ${field("event-currency")}.`;
+    const opens = field("registration-opens");
+    const closes = field("registration-closes");
+    if (date && opens && opens > date) add("Registration opens after the event", "Open registration on or before the event date.", "registration-opens");
+    if (opens && closes && closes < opens) add("Registration closes before it opens", "Move the closing date later.", "registration-closes");
+    if (date && closes && closes > date) add("Registration closes after the event starts", "Close registration on or before the event date.", "registration-closes");
+
+    const capacity = Number(byId("event-capacity").value);
+    const minimum = Number(byId("event-minimum").value);
+    const capacityOk = Number.isInteger(capacity) && capacity >= 1;
+    const taken = editingId ? GG.regs.availability(original, GG.regs.forEvent(state.currentUser.email, editingId)) : null;
+    if (capacityOk && taken && capacity < taken.taken) add(`Capacity is below the ${taken.taken} people already registered`, "Raise the capacity or cancel some registrations first.", "event-capacity");
+    if (!capacityOk) add("Capacity must be 1 or more", "Enter a whole number of seats.", "event-capacity");
+    if (!Number.isInteger(minimum) || minimum < 0 || (capacityOk && minimum > capacity)) {
+      add("Minimum attendees is invalid", "Use a whole number from 0 up to the capacity.", "event-minimum");
+    }
+    syncQuestions();
+    customQuestions.forEach((question, i) => {
+      if (!question) add(`Custom question ${i + 1} is empty`, "Type the question or remove it.", `custom-question-${i}`);
+    });
+
+    if (isTicketed()) {
+      const tickets = syncTicketDrafts();
+      if (!tickets.length) add("No ticket category", "Press “Add ticket” and fill it in.", "add-ticket");
+      tickets.forEach((t, i) => {
+        const n = i + 1;
+        if (!t.name) add(`Ticket ${n} needs a name`, "For example Standard or Student.", `ticket-name-${i}`);
+        if (!Number.isInteger(t.price) || t.price < 1) add(`Ticket ${n} needs a price`, `Whole number, at least 1 ${field("event-currency")}.`, `ticket-price-${i}`);
+        if (!Number.isInteger(t.quantity) || t.quantity < 1) add(`Ticket ${n} needs a quantity`, "Whole number, at least 1.", `ticket-quantity-${i}`);
+        else if (taken && taken.byTicket[i] && t.quantity < taken.byTicket[i].sold) add(`Ticket ${n} quantity is below the ${taken.byTicket[i].sold} already sold`, "Raise the quantity.", `ticket-quantity-${i}`);
+        if (!t.salesOpen || !t.salesClose) add(`Ticket ${n} needs sales dates`, "Set when sales open and close.", `ticket-open-${i}`);
+        else {
+          if (t.salesClose < t.salesOpen) add(`Ticket ${n} closes before it opens`, "Move the closing date later.", `ticket-close-${i}`);
+          if (date && (t.salesOpen > date || t.salesClose > date)) add(`Ticket ${n} sales run past the event date`, "Sales must end on or before the event date.", `ticket-close-${i}`);
         }
-        if (tickets.some((ticket) => !Number.isInteger(ticket.quantity) || ticket.quantity < 1)) {
-          return "Each ticket needs a whole-number quantity of at least 1.";
-        }
-        if (tickets.reduce((total, ticket) => total + ticket.quantity, 0) > capacity) {
-          return "Total ticket quantities cannot exceed event capacity.";
-        }
-        if (tickets.some((ticket) => !ticket.salesOpen || !ticket.salesClose)) {
-          return "Set ticket sales opening and closing dates for every category.";
-        }
-        if (tickets.some((ticket) => ticket.salesOpen && ticket.salesClose && ticket.salesClose < ticket.salesOpen)) {
-          return "Ticket sales cannot close before they open.";
-        }
-        if (tickets.some((ticket) => ticket.salesOpen && ticket.salesOpen > field("event-date"))) {
-          return "Ticket sales cannot open after the event date.";
-        }
-        if (tickets.some((ticket) => ticket.salesClose && ticket.salesClose > field("event-date"))) {
-          return "Ticket sales must close on or before the event date.";
-        }
+      });
+      if (capacityOk && tickets.reduce((sum, t) => sum + (t.quantity || 0), 0) > capacity) {
+        add("Ticket quantities exceed capacity", "Lower a ticket quantity or raise the capacity.", "event-capacity");
       }
     }
-    return "";
+    return problems;
   }
 
-  function validateForm() {
-    for (let step = 1; step <= 3; step++) {
-      const message = validateStep(step);
-      if (message) return message;
-    }
-    return "";
+  function markInvalid(problems) {
+    document.querySelectorAll("#p-create [aria-invalid=true]").forEach((node) => node.removeAttribute("aria-invalid"));
+    problems.forEach((problem) => {
+      const node = byId(problem.focus);
+      if (node && node.matches("input, select, textarea")) node.setAttribute("aria-invalid", "true");
+    });
+  }
+
+  function reportProblems(problems, action) {
+    markInvalid(problems);
+    byId("wizard-error").textContent = problems.length
+      ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} fixing before you can ${action}.`
+      : "";
+    if (!problems.length) return;
+    GG.toast({
+      type: "error",
+      title: `Can't ${action} yet: ${problems.length} ${problems.length === 1 ? "thing" : "things"} to fix`,
+      items: problems.map((p) => ({ text: p.text, hint: p.hint, focus: p.focus })),
+    });
+    const first = byId(problems[0].focus);
+    if (first) first.focus({ preventScroll: false });
   }
 
   function collectEvent(status) {
@@ -695,12 +694,20 @@
       pendingCoverUrl = "";
       removeCover = false;
       state.appNotice = warnings.join(" ");
-      state.eventsNotice =
-        status === "draft" ? "Draft saved." : "Event published.";
+      dirty = false;
+      GG.toast({
+        type: "success",
+        title: status === "draft" ? `Draft saved: “${event.title}”` : `Event published: “${event.title}”`,
+        items: [],
+      });
       location.hash = status === "draft" ? "drafts" : "events";
     } catch (error) {
-      byId("wizard-error").textContent =
-        `Could not save this event: ${error.message}`;
+      byId("wizard-error").textContent = `Could not save this event: ${error.message}`;
+      GG.toast({
+        type: "error",
+        title: "Could not save this event",
+        items: [{ text: error.message, hint: "Your browser storage may be full or blocked. Free some space and try again." }],
+      });
     }
   }
 
@@ -728,12 +735,28 @@
   }
 
   function init() {
-    byId("wizard-next").addEventListener("click", () => {
-      const message = validateForm();
-      byId("wizard-error").textContent = message;
-      if (!message) saveEvent("published");
+    const createPane = byId("p-create");
+    createPane.addEventListener("input", (event) => {
+      dirty = true;
+      if (event.target.getAttribute && event.target.getAttribute("aria-invalid") === "true") {
+        event.target.removeAttribute("aria-invalid");
+      }
     });
-    byId("wizard-save-draft").addEventListener("click", () => saveEvent("draft"));
+    createPane.addEventListener("click", (event) => {
+      if (event.target.closest("[data-ceday], [data-time], #add-ticket, #add-question, [data-remove-ticket], [data-remove-question]")) dirty = true;
+    });
+    byId("wizard-next").addEventListener("click", () => {
+      const problems = collectProblems();
+      reportProblems(problems, "publish");
+      if (!problems.length) saveEvent("published");
+    });
+    byId("wizard-save-draft").addEventListener("click", () => {
+      if (!field("event-title")) {
+        reportProblems([{ text: "Event title is missing", hint: "A draft needs at least a title so you can find it later.", focus: "event-title" }], "save a draft");
+        return;
+      }
+      saveEvent("draft");
+    });
     byId("wizard-preview").addEventListener("click", openPreview);
     byId("preview-close").addEventListener("click", () => byId("event-preview").close());
     byId("event-preview").addEventListener("click", (event) => {
@@ -862,6 +885,7 @@
       resetForm();
     }
     editRequested = false;
+    dirty = false;
   }
 
   function beginEdit(id) {
@@ -870,5 +894,5 @@
     location.hash = "create";
   }
 
-  GG.createEvent = { open, beginEdit, init };
+  GG.createEvent = { open, beginEdit, init, isDirty: () => dirty && !byId("p-create").hidden };
 })(window.GatherGrid);
