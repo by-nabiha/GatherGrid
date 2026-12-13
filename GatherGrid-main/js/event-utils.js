@@ -46,7 +46,7 @@
 
   GG.filterBarHtml = function (prefix, filters, withWhen) {
     const opt = (value, label, current) => `<option value="${value}"${current === value ? " selected" : ""}>${label}</option>`;
-    const cats = ["Workshop", "Seminar", "Hackathon", "Conference", "Sports", "Other"];
+    const cats = ["Workshop", "Seminar", "Hackathon", "Conference", "Sports", "Entertainment", "Other"];
     return `<div class="filter-bar" role="search" data-filter-bar="${prefix}">
       <input class="in" type="search" data-filter="q" placeholder="Search title, venue, tags…" aria-label="Search events" value="${GG.escapeHtml(filters.q || "")}">
       <select class="in" data-filter="category" aria-label="Category">${opt("all", "All categories", filters.category)}${cats.map((c) => opt(c, c, filters.category)).join("")}</select>
