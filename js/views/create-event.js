@@ -11,6 +11,17 @@
   ];
   const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const VENUE_OPTIONS = [
+    "AHA Auditorium",
+    "Faculty Club",
+    "Guest House",
+    "Cafe Lawn",
+    "FCSE/FEE",
+    "Sports Complex",
+    "New Academic Block Lab 1",
+    "New Academic Block Lab 2",
+    "New Academic Block Lab 3",
+  ];
   const FORMAT_LABELS = {
     physical: "Physical",
     online: "Online",
@@ -26,6 +37,8 @@
   let scheduleConfirmed = false;
   let endTimeTouched = false;
   let selectingEndDate = false;
+  let visibleVenueOptions = [];
+  let activeVenueOption = -1;
   let calendar = {
     year: new Date().getFullYear(),
     month: new Date().getMonth(),
@@ -45,6 +58,91 @@
 
   function field(id) {
     return byId(id).value.trim();
+  }
+
+  function closeVenueOptions() {
+    const input = byId("event-venue");
+    byId("venue-options").hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeVenueOption = -1;
+  }
+
+  function renderVenueOptions() {
+    const input = byId("event-venue");
+    const list = byId("venue-options");
+    const query = input.value.trim().toLowerCase();
+    visibleVenueOptions = VENUE_OPTIONS.filter((venue) =>
+      venue.toLowerCase().includes(query),
+    );
+    activeVenueOption = -1;
+    list.innerHTML = visibleVenueOptions
+      .map(
+        (venue, index) => `<button
+          class="ce-venue-option"
+          type="button"
+          role="option"
+          tabindex="-1"
+          id="venue-option-${index}"
+          data-venue-option="${index}"
+          aria-selected="false"
+        >${escapeHtml(venue)}</button>`,
+      )
+      .join("");
+    list.hidden = visibleVenueOptions.length === 0;
+    input.setAttribute("aria-expanded", String(!list.hidden));
+    input.removeAttribute("aria-activedescendant");
+  }
+
+  function setActiveVenueOption(index) {
+    if (!visibleVenueOptions.length) return;
+    const options = [...byId("venue-options").querySelectorAll(".ce-venue-option")];
+    activeVenueOption = (index + options.length) % options.length;
+    options.forEach((option, optionIndex) => {
+      const active = optionIndex === activeVenueOption;
+      option.setAttribute("aria-selected", String(active));
+      option.classList.toggle("active", active);
+    });
+    const input = byId("event-venue");
+    input.setAttribute("aria-activedescendant", options[activeVenueOption].id);
+    options[activeVenueOption].scrollIntoView({ block: "nearest" });
+  }
+
+  function chooseVenueOption(index) {
+    const venue = visibleVenueOptions[index];
+    if (!venue) return;
+    const input = byId("event-venue");
+    input.value = venue;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    closeVenueOptions();
+    input.focus();
+  }
+
+  function handleVenueKeydown(event) {
+    const list = byId("venue-options");
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (list.hidden) renderVenueOptions();
+      if (visibleVenueOptions.length) {
+        const nextIndex =
+          event.key === "ArrowDown"
+            ? activeVenueOption + 1
+            : activeVenueOption < 0
+              ? visibleVenueOptions.length - 1
+              : activeVenueOption - 1;
+        setActiveVenueOption(nextIndex);
+        event.preventDefault();
+      }
+      return;
+    }
+    if (event.key === "Enter" && !list.hidden && activeVenueOption >= 0) {
+      chooseVenueOption(activeVenueOption);
+      event.preventDefault();
+    } else if (event.key === "Escape" && !list.hidden) {
+      closeVenueOptions();
+      event.preventDefault();
+    } else if (event.key === "Tab") {
+      closeVenueOptions();
+    }
   }
 
   function syncTicketDrafts() {
@@ -94,6 +192,7 @@
   }
 
   function setFormatFields() {
+    closeVenueOptions();
     const format = byId("event-format").value;
     document.querySelectorAll(".format-fields").forEach((group) => {
       group.hidden = !group.dataset.format.split(" ").includes(format);
@@ -112,6 +211,7 @@
     const add = (text, hint, focus) => problems.push({ text, hint, focus });
     const format = byId("event-format").value;
     const original = editingId ? GG.data.findEvent(editingId) : null;
+    const currency = original ? original.currency : "PKR";
     const date = field("event-date");
     const endDate = field("event-end-date");
 
@@ -122,8 +222,6 @@
 
     if (format !== "online") {
       if (!field("event-venue")) add("Venue is missing", "Pick one from the list or type your own.", "event-venue");
-      if (!field("event-address")) add("Venue address is missing", "Add the full address so people can find you.", "event-address");
-      if (!field("event-city")) add("City is missing", "Enter the city of the venue.", "event-city");
     }
     if (format !== "physical") {
       if (!field("event-meeting-link")) add("Online meeting link is missing", "Paste your Zoom, Meet or Teams link.", "event-meeting-link");
@@ -163,14 +261,10 @@
     if (date && closes && closes > date) add("Registration closes after the event starts", "Close registration on or before the event date.", "registration-closes");
 
     const capacity = Number(byId("event-capacity").value);
-    const minimum = Number(byId("event-minimum").value);
     const capacityOk = Number.isInteger(capacity) && capacity >= 1;
     const taken = editingId ? GG.regs.availability(original, GG.regs.forEvent(state.currentUser.email, editingId)) : null;
     if (capacityOk && taken && capacity < taken.taken) add(`Capacity is below the ${taken.taken} people already registered`, "Raise the capacity or cancel some registrations first.", "event-capacity");
     if (!capacityOk) add("Capacity must be 1 or more", "Enter a whole number of seats.", "event-capacity");
-    if (!Number.isInteger(minimum) || minimum < 0 || (capacityOk && minimum > capacity)) {
-      add("Minimum attendees is invalid", "Use a whole number from 0 up to the capacity.", "event-minimum");
-    }
     syncQuestions();
     customQuestions.forEach((question, i) => {
       if (!question) add(`Custom question ${i + 1} is empty`, "Type the question or remove it.", `custom-question-${i}`);
@@ -182,7 +276,7 @@
       tickets.forEach((t, i) => {
         const n = i + 1;
         if (!t.name) add(`Ticket ${n} needs a name`, "For example Standard or Student.", `ticket-name-${i}`);
-        if (!Number.isInteger(t.price) || t.price < 1) add(`Ticket ${n} needs a price`, `Whole number, at least 1 ${field("event-currency")}.`, `ticket-price-${i}`);
+        if (!Number.isInteger(t.price) || t.price < 1) add(`Ticket ${n} needs a price`, `Whole number, at least 1 ${currency}.`, `ticket-price-${i}`);
         if (!Number.isInteger(t.quantity) || t.quantity < 1) add(`Ticket ${n} needs a quantity`, "Whole number, at least 1.", `ticket-quantity-${i}`);
         else if (taken && taken.byTicket[i] && t.quantity < taken.byTicket[i].sold) add(`Ticket ${n} quantity is below the ${taken.byTicket[i].sold} already sold`, "Raise the quantity.", `ticket-quantity-${i}`);
         if (!t.salesOpen || !t.salesClose) add(`Ticket ${n} needs sales dates`, "Set when sales open and close.", `ticket-open-${i}`);
@@ -224,6 +318,7 @@
   function collectEvent(status) {
     syncQuestions();
     const tickets = isTicketed() ? syncTicketDrafts() : [];
+    const original = editingId ? GG.data.findEvent(editingId) : null;
     const startTime = field("event-start-time");
     const kind = isTicketed() ? TICKETS : "Registration";
     const attendeeFields = {};
@@ -246,8 +341,8 @@
       organizerEmail: field("organizer-email").toLowerCase(),
       format: byId("event-format").value,
       venue: field("event-venue"),
-      address: field("event-address"),
-      city: field("event-city"),
+      address: original ? original.address : "",
+      city: original ? original.city : "",
       meetingLink: field("event-meeting-link"),
       date: field("event-date"),
       endDate: field("event-end-date"),
@@ -258,12 +353,11 @@
       registrationOpens: byId("registration-opens").value,
       registrationCloses: byId("registration-closes").value,
       capacity: Number(byId("event-capacity").value) || 0,
-      minAttendees: Number(byId("event-minimum").value) || 0,
       approvalMode: byId("approval-mode").value,
       attendeeFields,
       customQuestions: customQuestions.filter(Boolean),
       kind,
-      currency: field("event-currency"),
+      currency: original ? original.currency : "PKR",
       tickets,
       price: tickets.length ? tickets[0].price : 0,
     };
@@ -274,8 +368,8 @@
       event.format === "online"
         ? "Online"
         : event.format === "hybrid"
-          ? `Hybrid · ${[event.venue, event.address, event.city].filter(Boolean).join(", ")}`
-          : [event.venue, event.address, event.city].filter(Boolean).join(", ");
+          ? `Hybrid · ${event.venue}`
+          : event.venue;
     const attendeeLabels = Object.entries(event.attendeeFields || {})
       .filter(([, enabled]) => enabled)
       .map(([name]) => ({ fullName: "Full name", email: "Email", phone: "Phone", organization: "University / organization" })[name])
@@ -292,7 +386,7 @@
       ...(event.meetingLink ? [["Meeting link", event.meetingLink]] : []),
       ["Schedule", `${formatDateNice(event.date)}${event.endDate && event.endDate !== event.date ? ` – ${formatDateNice(event.endDate)}` : ""} · ${event.startTime}–${event.endTime} (${event.timezone})`],
       ["Registration", `${event.registrationOpens || "Not set"} – ${event.registrationCloses || "Not set"}`],
-      ["Capacity", `${event.minAttendees} minimum · ${event.capacity} maximum`],
+      ["Capacity", `${event.capacity} maximum`],
       ["Approval", event.approvalMode === "manual" ? "Manual" : "Automatic"],
       ["Attendee information", attendeeLabels || "None selected"],
       ["Tickets", ticketText],
@@ -424,17 +518,7 @@
     byId("event-date").value = calendar.selectedDate;
     byId("event-end-date").value = calendar.selectedEndDate;
     byId("event-start-time").value = to24Hour(calendar.selectedTime);
-    document.querySelectorAll("#ce-time-pills .tpill").forEach((button) => {
-      button.classList.toggle("active", button.dataset.time === calendar.selectedTime);
-      button.setAttribute("aria-pressed", String(button.dataset.time === calendar.selectedTime));
-    });
-    const customTime = byId("ctm-custom");
-    customTime.value =
-      [...document.querySelectorAll("#ce-time-pills .tpill")].some(
-        (button) => button.dataset.time === calendar.selectedTime,
-      )
-        ? ""
-        : to24Hour(calendar.selectedTime);
+    byId("ctm-custom").value = to24Hour(calendar.selectedTime);
     updateScheduleNote();
   }
 
@@ -518,7 +602,7 @@
   function resetForm() {
     [
       "event-title", "event-description", "event-tags", "organizer-name",
-      "organizer-email", "event-venue", "event-address", "event-city",
+      "organizer-email", "event-venue",
       "event-meeting-link", "event-date", "event-end-date", "event-start-time", "event-end-time",
       "registration-opens", "registration-closes", "event-capacity",
     ].forEach((id) => {
@@ -530,9 +614,7 @@
     byId("organizer-name").value = state.currentUser.name || "";
     byId("organizer-email").value = state.currentUser.email || "";
     byId("event-timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    byId("event-minimum").value = "0";
     byId("approval-mode").value = "automatic";
-    byId("event-currency").value = "PKR";
     document.querySelector("input[name=access-type][value=Registration]").checked = true;
     document.querySelectorAll('input[name="attendee-field"]').forEach((input) => {
       input.checked = input.value === "fullName" || input.value === "email";
@@ -586,16 +668,12 @@
     byId("organizer-email").value = event.organizerEmail || state.currentUser.email;
     byId("event-format").value = event.format || "physical";
     byId("event-venue").value = event.venue || "";
-    byId("event-address").value = event.address || "";
-    byId("event-city").value = event.city || "";
     byId("event-meeting-link").value = event.meetingLink || "";
     byId("event-timezone").value = event.timezone || "UTC";
     byId("registration-opens").value = event.registrationOpens || "";
     byId("registration-closes").value = event.registrationCloses || "";
     byId("event-capacity").value = event.capacity || "";
-    byId("event-minimum").value = event.minAttendees || 0;
     byId("approval-mode").value = event.approvalMode || "automatic";
-    byId("event-currency").value = event.currency || "PKR";
     document.querySelector(`input[name=access-type][value="${event.kind}"]`).checked = true;
     byId("price-wrapper").hidden = event.kind !== TICKETS;
     document.querySelectorAll('input[name="attendee-field"]').forEach((input) => {
@@ -764,6 +842,19 @@
     });
 
     byId("event-format").addEventListener("change", setFormatFields);
+    const venueInput = byId("event-venue");
+    const venueOptions = byId("venue-options");
+    venueInput.addEventListener("focus", renderVenueOptions);
+    venueInput.addEventListener("input", renderVenueOptions);
+    venueInput.addEventListener("keydown", handleVenueKeydown);
+    venueInput.addEventListener("blur", closeVenueOptions);
+    venueOptions.addEventListener("mousedown", (event) => {
+      if (event.target.closest(".ce-venue-option")) event.preventDefault();
+    });
+    venueOptions.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-venue-option]");
+      if (option) chooseVenueOption(Number(option.dataset.venueOption));
+    });
     byId("event-description").addEventListener("input", updateDescriptionCount);
     byId("event-end-time").addEventListener("input", () => {
       endTimeTouched = true;
@@ -774,10 +865,6 @@
     byId("ce-next-m").addEventListener("click", () => changeCalendarMonth(1));
     byId("ce-search").addEventListener("input", handleCalendarSearch);
     byId("ce-cal-grid").addEventListener("click", handleCalendarClick);
-    byId("ce-time-pills").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-time]");
-      if (button) selectEventTime(button.dataset.time);
-    });
     byId("ctm-custom").addEventListener("input", (event) => {
       const value = event.target.value;
       if (value) selectEventTime(to12Hour(value));
